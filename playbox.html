@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playbox</title>
+  <style>
+    :root {
+      --bg: #0b111e;
+      --surface: #161f32;
+      --surface-hover: #1d2840;
+      --surface-muted: #0f172a;
+      --border: #26324a;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top center, #142038 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== LAUNCHER VIEW ==================== */
+    .launcher {
+      min-height: 100vh;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .launcher-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .launcher-header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .launcher-header p {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+
+    .status-text {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .site-btn-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 68px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+
+    .site-btn-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .site-btn-card:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .site-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .site-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .site-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .site-name {
+      font-size: 0.98rem;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    /* ==================== FULL-PAGE EMBEDDED VIEW ==================== */
+    .embed-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: #fff;
+    }
+
+    .site-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+
+    .floating-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 40;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      color: var(--text);
+    }
+
+    .floating-site-label {
+      max-width: 180px;
+      padding: 0 6px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .pill-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .floating-restore-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 40;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .floating-restore-btn:hover {
+      background: var(--primary);
+    }
+
+    @media (max-width: 640px) {
+      .launcher {
+        padding: 20px 14px 36px;
+      }
+
+      .buttons-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .floating-site-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Launcher Screen -->
+  <main id="launcher-view" class="launcher">
+    <header class="launcher-header">
+      <div>
+        <h1>Playbox</h1>
+        <p>Your personal app arcade, launch any tool instantly without leaving Playbox.</p>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="apps-heading">
+      <div class="section-head">
+        <h2 id="apps-heading">Apps</h2>
+        <span id="scan-status" class="status-text">Scanning folders...</span>
+      </div>
+      <div id="buttons-grid" class="buttons-grid"></div>
+      <div id="empty-state" class="empty-state hidden">
+        No app folders with an <code>index.html</code> were found.
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Viewport Embedded App Stage -->
+  <section id="embed-stage" class="embed-stage hidden" aria-label="Embedded app view">
+    <iframe id="site-frame" class="site-frame" title="Embedded App" allow="clipboard-read; clipboard-write"></iframe>
+
+    <div id="floating-bar" class="floating-bar" role="toolbar" aria-label="Playbox navigation">
+      <button type="button" id="btn-back-to-buttons" class="pill-btn">&larr; Apps</button>
+      <span id="floating-site-label" class="floating-site-label"></span>
+      <button type="button" id="btn-reload-frame" class="pill-btn">Reload</button>
+      <a id="link-open-external" class="pill-btn" href="#" target="_blank" rel="noopener noreferrer">New Tab &#8599;</a>
+      <button type="button" id="btn-hide-bar" class="pill-btn">Hide</button>
+    </div>
+
+    <button type="button" id="btn-restore-bar" class="floating-restore-btn hidden">Playbox</button>
+  </section>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PALETTE = ['#2563eb', '#4f46e5', '#7c3aed', '#0891b2', '#059669', '#d97706', '#db2777'];
+      const ICON_CANDIDATES = ['icon.svg', 'icon.png', 'icon.webp', 'icon.jpg', 'favicon.svg', 'favicon.png', 'favicon.ico'];
+      const ICON_REGEX = /^(icon|logo|favicon)\.(svg|png|jpe?g|webp|ico)$/i;
+
+      const launcherView = document.getElementById('launcher-view');
+      const embedStage = document.getElementById('embed-stage');
+      const siteFrame = document.getElementById('site-frame');
+      const buttonsGrid = document.getElementById('buttons-grid');
+      const emptyState = document.getElementById('empty-state');
+      const scanStatus = document.getElementById('scan-status');
+      const floatingBar = document.getElementById('floating-bar');
+      const floatingSiteLabel = document.getElementById('floating-site-label');
+      const btnBackToButtons = document.getElementById('btn-back-to-buttons');
+      const btnReloadFrame = document.getElementById('btn-reload-frame');
+      const linkOpenExternal = document.getElementById('link-open-external');
+      const btnHideBar = document.getElementById('btn-hide-bar');
+      const btnRestoreBar = document.getElementById('btn-restore-bar');
+
+      let currentAppUrl = '';
+
+      function pickColor(text) {
+        let h = 0;
+        for (let i = 0; i < text.length; i++) {
+          h = (h * 31 + text.charCodeAt(i)) >>> 0;
+        }
+        return PALETTE[h % PALETTE.length];
+      }
+
+      function formatFolderName(folder) {
+        return folder
+          .replace(/[-_]+/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      async function urlExists(url) {
+        try {
+          const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+          if (res.ok) return true;
+          if (res.status === 405) {
+            const getRes = await fetch(url, { method: 'GET', cache: 'no-store' });
+            return getRes.ok;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      }
+
+      async function findOptionalIcon(folder) {
+        for (const iconName of ICON_CANDIDATES) {
+          const iconPath = `./${folder}/${iconName}`;
+          if (await urlExists(iconPath)) {
+            return iconPath;
+          }
+        }
+        return null;
+      }
+
+      async function discoverViaGitHubPages() {
+        const host = window.location.hostname;
+        if (!host.endsWith('.github.io')) return null;
+
+        const owner = host.split('.')[0];
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+
+        try {
+          const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents`, {
+            headers: { Accept: 'application/vnd.github.v3+json' }
+          });
+          if (!res.ok) return null;
+          const items = await res.json();
+          if (!Array.isArray(items)) return null;
+
+          const dirs = items.filter((item) => item.type === 'dir' && !item.name.startsWith('.'));
+          const apps = await Promise.all(
+            dirs.map(async (dir) => {
+              const subRes = await fetch(dir.url, {
+                headers: { Accept: 'application/vnd.github.v3+json' }
+              });
+              if (!subRes.ok) return null;
+              const files = await subRes.json();
+              if (!Array.isArray(files)) return null;
+
+              const hasIndex = files.some((f) => f.type === 'file' && f.name.toLowerCase() === 'index.html');
+              if (!hasIndex) return null;
+
+              const iconFile = files.find((f) => f.type === 'file' && ICON_REGEX.test(f.name));
+              return {
+                folder: dir.name,
+                name: formatFolderName(dir.name),
+                url: `./${dir.name}/index.html`,
+                icon: iconFile ? `./${dir.name}/${iconFile.name}` : null
+              };
+            })
+          );
+          return apps.filter(Boolean);
+        } catch {
+          return null;
+        }
+      }
+
+      async function discoverViaDirectoryListing() {
+        try {
+          const res = await fetch('./', { cache: 'no-store' });
+          if (!res.ok) return null;
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('text/html')) return null;
+
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const links = Array.from(doc.querySelectorAll('a[href]'));
+          const folders = new Set();
+
+          for (const a of links) {
+            const href = a.getAttribute('href') || '';
+            if (!href || href.startsWith('?') || href.startsWith('#') || href.startsWith('..') || href.startsWith('/')) {
+              continue;
+            }
+            if (href.endsWith('/')) {
+              const clean = decodeURIComponent(href.replace(/\/+$/, ''));
+              if (clean && !clean.startsWith('.') && !clean.includes('/')) {
+                folders.add(clean);
+              }
+            }
+          }
+
+          if (folders.size === 0) return null;
+
+          const apps = await Promise.all(
+            Array.from(folders).map(async (folder) => {
+              const indexUrl = `./${folder}/index.html`;
+              if (!(await urlExists(indexUrl))) return null;
+              const icon = await findOptionalIcon(folder);
+              return {
+                folder,
+                name: formatFolderName(folder),
+                url: indexUrl,
+                icon
+              };
+            })
+          );
+          return apps.filter(Boolean);
+        } catch {
+          return null;
+        }
+      }
+
+      async function discoverApps() {
+        if (window.location.protocol !== 'file:') {
+          const ghApps = await discoverViaGitHubPages();
+          if (ghApps && ghApps.length > 0) return ghApps;
+
+          const dirApps = await discoverViaDirectoryListing();
+          if (dirApps && dirApps.length > 0) return dirApps;
+        }
+
+        // Fallback for file:// or servers without directory listing
+        return [
+          {
+            folder: 'password-storebox',
+            name: 'Password Storebox',
+            url: './password-storebox/index.html',
+            icon: null
+          }
+        ];
+      }
+
+      function openAppInside(app) {
+        currentAppUrl = app.url;
+        siteFrame.src = app.url;
+        floatingSiteLabel.textContent = app.name;
+        linkOpenExternal.href = app.url;
+        launcherView.classList.add('hidden');
+        embedStage.classList.remove('hidden');
+        floatingBar.classList.remove('hidden');
+        btnRestoreBar.classList.add('hidden');
+      }
+
+      function closeEmbeddedView() {
+        siteFrame.src = 'about:blank';
+        currentAppUrl = '';
+        embedStage.classList.add('hidden');
+        launcherView.classList.remove('hidden');
+      }
+
+      function renderApps(apps) {
+        buttonsGrid.innerHTML = '';
+        if (!apps || apps.length === 0) {
+          emptyState.classList.remove('hidden');
+          scanStatus.textContent = '0 apps found';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        scanStatus.textContent = `${apps.length} app${apps.length === 1 ? '' : 's'} found`;
+
+        apps.forEach((app) => {
+          const cardBtn = document.createElement('button');
+          cardBtn.type = 'button';
+          cardBtn.className = 'site-btn-card';
+
+          const badge = document.createElement('span');
+          badge.className = 'site-badge';
+          badge.setAttribute('aria-hidden', 'true');
+
+          if (app.icon) {
+            const img = document.createElement('img');
+            img.src = app.icon;
+            img.alt = '';
+            img.addEventListener('error', () => {
+              badge.innerHTML = '';
+              badge.style.background = pickColor(app.name);
+              badge.textContent = (app.name[0] || '?').toUpperCase();
+            });
+            badge.appendChild(img);
+          } else {
+            badge.style.background = pickColor(app.name);
+            badge.textContent = (app.name[0] || '?').toUpperCase();
+          }
+
+          const info = document.createElement('div');
+          info.className = 'site-info';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'site-name';
+          nameEl.textContent = app.name;
+
+          info.appendChild(nameEl);
+          cardBtn.appendChild(badge);
+          cardBtn.appendChild(info);
+
+          cardBtn.addEventListener('click', () => openAppInside(app));
+          buttonsGrid.appendChild(cardBtn);
+        });
+      }
+
+      btnBackToButtons.addEventListener('click', closeEmbeddedView);
+      btnReloadFrame.addEventListener('click', () => {
+        if (currentAppUrl) {
+          siteFrame.src = currentAppUrl;
+        }
+      });
+      btnHideBar.addEventListener('click', () => {
+        floatingBar.classList.add('hidden');
+        btnRestoreBar.classList.remove('hidden');
+      });
+      btnRestoreBar.addEventListener('click', () => {
+        btnRestoreBar.classList.add('hidden');
+        floatingBar.classList.remove('hidden');
+      });
+
+      discoverApps().then(renderApps);
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Storebox</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ==================== LOGIN / SETUP VIEW ==================== -->
+    <section id="view-login" class="view view-login active" aria-labelledby="login-heading">
+      <div class="auth-container">
+        <div class="auth-brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Password Storebox</h1>
+            <p class="brand-subtitle">Local Zero-Knowledge Encrypted Vault</p>
+          </div>
+        </div>
+
+        <div class="card auth-card">
+          <div class="auth-header">
+            <h2 id="login-heading">Unlock Your Vault</h2>
+            <p id="login-description" class="muted-text">
+              Enter your 5 preset words to decrypt your separate vault file.
+            </p>
+          </div>
+
+          <div id="setup-warning" class="alert alert-warning hidden" role="note">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <div>
+              <strong>No database &amp; no recovery:</strong> Your data is encrypted directly using these 5 words. If you forget them, your passwords are lost permanently.
+            </div>
+          </div>
+
+          <div id="vault-source-banner" class="vault-source-pill hidden">
+            <span class="status-dot"></span>
+            <span id="vault-source-text">Vault file loaded</span>
+          </div>
+
+          <form id="auth-form" novalidate>
+            <div class="words-section">
+              <div class="words-section-header">
+                <label class="field-label" id="words-group-label">5 Secret Words</label>
+                <button type="button" id="btn-toggle-auth-words" class="btn-text-sm" aria-pressed="false">
+                  Show words
+                </button>
+              </div>
+              <div class="words-grid" id="auth-words-grid" role="group" aria-labelledby="words-group-label">
+                <div class="word-input-wrap">
+                  <span class="word-num">1</span>
+                  <input type="password" class="word-input" data-word-group="auth" data-index="0" placeholder="Word 1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Secret word 1">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">2</span>
+                  <input type="password" class="word-input" data-word-group="auth" data-index="1" placeholder="Word 2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Secret word 2">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">3</span>
+                  <input type="password" class="word-input" data-word-group="auth" data-index="2" placeholder="Word 3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Secret word 3">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">4</span>
+                  <input type="password" class="word-input" data-word-group="auth" data-index="3" placeholder="Word 4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Secret word 4">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">5</span>
+                  <input type="password" class="word-input" data-word-group="auth" data-index="4" placeholder="Word 5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Secret word 5">
+                </div>
+              </div>
+              <p class="field-hint">Tip: You can paste all 5 space-separated words into Word 1.</p>
+            </div>
+
+            <!-- Setup-only confirm words -->
+            <div id="setup-confirm-section" class="words-section hidden">
+              <div class="words-section-header">
+                <label class="field-label" id="confirm-words-label">Confirm 5 Secret Words</label>
+              </div>
+              <div class="words-grid" id="setup-confirm-grid" role="group" aria-labelledby="confirm-words-label">
+                <div class="word-input-wrap">
+                  <span class="word-num">1</span>
+                  <input type="password" class="word-input" data-word-group="setup-confirm" data-index="0" placeholder="Word 1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm word 1">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">2</span>
+                  <input type="password" class="word-input" data-word-group="setup-confirm" data-index="1" placeholder="Word 2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm word 2">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">3</span>
+                  <input type="password" class="word-input" data-word-group="setup-confirm" data-index="2" placeholder="Word 3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm word 3">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">4</span>
+                  <input type="password" class="word-input" data-word-group="setup-confirm" data-index="3" placeholder="Word 4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm word 4">
+                </div>
+                <div class="word-input-wrap">
+                  <span class="word-num">5</span>
+                  <input type="password" class="word-input" data-word-group="setup-confirm" data-index="4" placeholder="Word 5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm word 5">
+                </div>
+              </div>
+            </div>
+
+            <div id="auth-error" class="form-error hidden" role="alert"></div>
+
+            <button type="submit" id="btn-auth-submit" class="btn btn-primary btn-full">
+              <span id="btn-auth-submit-text">Unlock Vault</span>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>or manage encrypted file</span></div>
+
+          <div class="auth-secondary-actions">
+            <button type="button" id="btn-open-vault-file" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              Open Encrypted File
+            </button>
+            <button type="button" id="btn-reset-vault" class="btn btn-ghost-danger btn-sm hidden">
+              Create New Vault
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="view hidden" aria-label="Password Dashboard">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-brand">
+            <div class="brand-badge sm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <span class="topbar-title">Password Storebox</span>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" id="btn-file-sync-pill" class="sync-pill" title="Save encrypted vault to separate file">
+              <span class="sync-dot"></span>
+              <span id="sync-pill-label">Encrypted</span>
+            </button>
+            <button type="button" id="btn-open-settings" class="btn btn-secondary btn-icon-text" aria-label="Open Settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span class="hide-xs">Settings</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-container">
+        <div class="dashboard-toolbar">
+          <div class="search-wrapper">
+            <div class="search-input-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="dashboard-search"
+                class="search-input"
+                placeholder="Search by domain, email, or username..."
+                autocomplete="off"
+                aria-label="Search passwords by domain, email, or username"
+                aria-autocomplete="list"
+                aria-controls="search-recommendations"
+                aria-expanded="false"
+              >
+              <button type="button" id="btn-clear-search" class="btn-clear-search hidden" aria-label="Clear search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+            <ul id="search-recommendations" class="recommendations-dropdown hidden" role="listbox" aria-label="Search recommendations"></ul>
+          </div>
+
+          <button type="button" id="btn-add-password" class="btn btn-primary btn-add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add New Password</span>
+          </button>
+        </div>
+
+        <div class="dashboard-meta">
+          <p id="entries-count" class="muted-text">0 saved passwords</p>
+          <button type="button" id="btn-reset-filter" class="btn-text-sm hidden">Clear filter</button>
+        </div>
+
+        <div id="password-cards-grid" class="cards-grid" role="list"></div>
+
+        <div id="dashboard-empty" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+            </svg>
+          </div>
+          <h3 id="empty-state-title">No passwords saved yet</h3>
+          <p id="empty-state-desc" class="muted-text">Add your first account to encrypt and store it safely.</p>
+          <button type="button" id="btn-empty-add" class="btn btn-primary">Add New Password</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== EDITOR VIEW ==================== -->
+    <section id="view-editor" class="view hidden" aria-labelledby="editor-heading">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" id="btn-editor-back" class="btn btn-ghost btn-icon-text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back</span>
+          </button>
+
+          <h2 id="editor-heading" class="topbar-center-title">New Password</h2>
+
+          <div class="topbar-actions">
+            <button type="button" id="btn-editor-cancel" class="btn btn-secondary btn-sm hidden">Cancel</button>
+            <button type="button" id="btn-editor-primary" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-container narrow">
+        <form id="editor-form" class="card editor-card" novalidate>
+          <div id="editor-mode-banner" class="editor-mode-banner hidden">
+            <span id="editor-mode-text">Read-only mode. Click Edit at the top to modify fields.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="field-domain" class="field-label">Domain <span class="required-mark">*</span></label>
+            <input
+              type="text"
+              id="field-domain"
+              class="text-input"
+              placeholder="e.g. Gmail, GitHub, netflix.com"
+              autocomplete="off"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="field-email" class="field-label">Email / Username</label>
+            <div class="input-with-actions">
+              <input
+                type="text"
+                id="field-email"
+                class="text-input"
+                placeholder="e.g. alex@gmail.com or username"
+                autocomplete="off"
+                autocapitalize="none"
+              >
+              <button type="button" id="btn-copy-email" class="btn-inline-icon" title="Copy email/username" aria-label="Copy email or username">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="field-password" class="field-label">Password</label>
+              <button type="button" id="btn-generate-password" class="btn-text-sm">Generate strong</button>
+            </div>
+            <div class="input-with-actions">
+              <input
+                type="password"
+                id="field-password"
+                class="text-input mono-input"
+                placeholder="Enter password"
+                autocomplete="new-password"
+              >
+              <button type="button" id="btn-toggle-password" class="btn-inline-icon" title="Show or hide password" aria-label="Toggle password visibility" aria-pressed="false">
+                <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon-eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+              <button type="button" id="btn-copy-password" class="btn-inline-icon" title="Copy password" aria-label="Copy password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label" id="auto-signin-label">Auto Sign In</span>
+            <div class="radio-group" role="radiogroup" aria-labelledby="auto-signin-label">
+              <label class="radio-option">
+                <input type="radio" name="autoSignIn" id="radio-autosignin-yes" value="true">
+                <span class="radio-pill">Auto sign in</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="autoSignIn" id="radio-autosignin-no" value="false" checked>
+                <span class="radio-pill">Manual sign in</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="field-description" class="field-label">Description</label>
+              <span id="description-lines-hint" class="field-hint-inline">0 / 5 lines</span>
+            </div>
+            <textarea
+              id="field-description"
+              class="text-input textarea-5"
+              rows="5"
+              placeholder="Optional notes, recovery info, or account details (up to 5 lines)..."
+            ></textarea>
+          </div>
+
+          <div id="editor-error" class="form-error hidden" role="alert"></div>
+
+          <div id="editor-danger-zone" class="editor-danger-zone hidden">
+            <button type="button" id="btn-delete-entry" class="btn btn-ghost-danger btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Delete Password
+            </button>
+          </div>
+        </form>
+      </main>
+    </section>
+
+    <!-- ==================== SETTINGS VIEW ==================== -->
+    <section id="view-settings" class="view hidden" aria-labelledby="settings-heading">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" id="btn-settings-back" class="btn btn-ghost btn-icon-text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back</span>
+          </button>
+
+          <h2 id="settings-heading" class="topbar-center-title">Settings</h2>
+
+          <div class="topbar-spacer" aria-hidden="true"></div>
+        </div>
+      </header>
+
+      <main class="main-container narrow settings-stack">
+        <!-- Change Password (5 Words) -->
+        <section class="card settings-card" aria-labelledby="change-words-title">
+          <div class="settings-card-header">
+            <h3 id="change-words-title">Change 5 Secret Words</h3>
+            <p class="muted-text">
+              Verifies and decrypts your vault with your old 5 words, then re-encrypts everything using the new 5 words.
+            </p>
+          </div>
+
+          <form id="change-words-form" novalidate>
+            <div class="words-section">
+              <div class="words-section-header">
+                <label class="field-label" id="old-words-label">Old 5 Words</label>
+                <button type="button" id="btn-toggle-settings-words" class="btn-text-sm" aria-pressed="false">
+                  Show words
+                </button>
+              </div>
+              <div class="words-grid" role="group" aria-labelledby="old-words-label">
+                <div class="word-input-wrap"><span class="word-num">1</span><input type="password" class="word-input" data-word-group="old" data-index="0" placeholder="Old 1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Old word 1"></div>
+                <div class="word-input-wrap"><span class="word-num">2</span><input type="password" class="word-input" data-word-group="old" data-index="1" placeholder="Old 2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Old word 2"></div>
+                <div class="word-input-wrap"><span class="word-num">3</span><input type="password" class="word-input" data-word-group="old" data-index="2" placeholder="Old 3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Old word 3"></div>
+                <div class="word-input-wrap"><span class="word-num">4</span><input type="password" class="word-input" data-word-group="old" data-index="3" placeholder="Old 4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Old word 4"></div>
+                <div class="word-input-wrap"><span class="word-num">5</span><input type="password" class="word-input" data-word-group="old" data-index="4" placeholder="Old 5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Old word 5"></div>
+              </div>
+            </div>
+
+            <div class="words-section">
+              <div class="words-section-header">
+                <label class="field-label" id="new-words-label">New 5 Words</label>
+              </div>
+              <div class="words-grid" role="group" aria-labelledby="new-words-label">
+                <div class="word-input-wrap"><span class="word-num">1</span><input type="password" class="word-input" data-word-group="new" data-index="0" placeholder="New 1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="New word 1"></div>
+                <div class="word-input-wrap"><span class="word-num">2</span><input type="password" class="word-input" data-word-group="new" data-index="1" placeholder="New 2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="New word 2"></div>
+                <div class="word-input-wrap"><span class="word-num">3</span><input type="password" class="word-input" data-word-group="new" data-index="2" placeholder="New 3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="New word 3"></div>
+                <div class="word-input-wrap"><span class="word-num">4</span><input type="password" class="word-input" data-word-group="new" data-index="3" placeholder="New 4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="New word 4"></div>
+                <div class="word-input-wrap"><span class="word-num">5</span><input type="password" class="word-input" data-word-group="new" data-index="4" placeholder="New 5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="New word 5"></div>
+              </div>
+            </div>
+
+            <div class="words-section">
+              <div class="words-section-header">
+                <label class="field-label" id="confirm-new-words-label">Confirm New 5 Words</label>
+              </div>
+              <div class="words-grid" role="group" aria-labelledby="confirm-new-words-label">
+                <div class="word-input-wrap"><span class="word-num">1</span><input type="password" class="word-input" data-word-group="new-confirm" data-index="0" placeholder="Confirm 1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm new word 1"></div>
+                <div class="word-input-wrap"><span class="word-num">2</span><input type="password" class="word-input" data-word-group="new-confirm" data-index="1" placeholder="Confirm 2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm new word 2"></div>
+                <div class="word-input-wrap"><span class="word-num">3</span><input type="password" class="word-input" data-word-group="new-confirm" data-index="2" placeholder="Confirm 3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm new word 3"></div>
+                <div class="word-input-wrap"><span class="word-num">4</span><input type="password" class="word-input" data-word-group="new-confirm" data-index="3" placeholder="Confirm 4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm new word 4"></div>
+                <div class="word-input-wrap"><span class="word-num">5</span><input type="password" class="word-input" data-word-group="new-confirm" data-index="4" placeholder="Confirm 5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Confirm new word 5"></div>
+              </div>
+            </div>
+
+            <div id="change-words-error" class="form-error hidden" role="alert"></div>
+            <div id="change-words-success" class="form-success hidden" role="status"></div>
+
+            <button type="submit" id="btn-change-words" class="btn btn-primary">
+              Change 5 Words &amp; Re-encrypt
+            </button>
+          </form>
+        </section>
+
+        <!-- Password File: Import / Export / Sync -->
+        <section class="card settings-card" aria-labelledby="password-file-title">
+          <div class="settings-card-header">
+            <h3 id="password-file-title">Password File</h3>
+            <p class="muted-text">
+              Import or export your encrypted or unencrypted password file.
+            </p>
+          </div>
+
+          <div id="fs-sync-box" class="file-sync-box hidden">
+            <div class="file-sync-info">
+              <strong id="fs-sync-status">No local file linked</strong>
+              <p class="muted-text small-text">Link your separate <code>data.json</code> file to automatically save encrypted changes to disk.</p>
+            </div>
+            <button type="button" id="btn-link-local-file" class="btn btn-secondary btn-sm">
+              Link data.json
+            </button>
+          </div>
+
+          <div class="file-actions-grid">
+            <div class="file-action-block">
+              <h4>Export</h4>
+              <p class="muted-text small-text">Download your vault as an encrypted backup or readable unencrypted JSON.</p>
+              <div class="btn-row">
+                <button type="button" id="btn-export-encrypted" class="btn btn-secondary btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  Export Encrypted
+                </button>
+                <button type="button" id="btn-export-unencrypted" class="btn btn-ghost-warning btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  Export Unencrypted
+                </button>
+              </div>
+            </div>
+
+            <div class="file-action-block">
+              <h4>Import</h4>
+              <p class="muted-text small-text">Import an encrypted vault file or an unencrypted JSON password file.</p>
+              <div class="btn-row">
+                <button type="button" id="btn-import-file" class="btn btn-secondary btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  Import Password File
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lock Out -->
+        <section class="card settings-card lockout-card" aria-labelledby="session-title">
+          <div class="lockout-row">
+            <div>
+              <h3 id="session-title">Lock Vault</h3>
+              <p class="muted-text">Clears decrypted passwords from memory and returns to the Login Screen.</p>
+            </div>
+            <button type="button" id="btn-lock-out" class="btn btn-danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Lock Out
+            </button>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- Hidden generic file input for opening/importing JSON files -->
+    <input type="file" id="hidden-file-input" accept=".json,application/json" class="hidden" aria-hidden="true">
+
+    <!-- ==================== MODAL DIALOG ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Modal Title</h3>
+          <button type="button" id="btn-modal-close" class="btn-icon-close" aria-label="Close dialog">&times;</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
